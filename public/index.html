@@ -309,71 +309,61 @@ if(++n<170)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
 // if(on){MG.gain.linearRampToValueAtTime(0,n+.6);setTimeout(function(){if(!on)AC.suspend()},700);on=false;this.classList.remove('on')}
 // else{AC.resume();MG.gain.linearRampToValueAtTime(VOL,n+1.2);on=true;this.classList.add('on')}};
 
-// ===== BACKGROUND MUSIC: elegant cinematic piano (original) =====
-var VOL=.55, BPM=78, PERC=true;     // VOL 0-1 | BPM tempo | PERC=false removes the soft rhythm
-var AC,MG,NB,on=false,nt=0,SPB=60/BPM;
+// ===== BACKGROUND MUSIC: "golden brown" warm piano waltz (original) =====
+var VOL=.55, BPM=88;               // VOL 0-1 | BPM tempo (lower = dreamier)
+var AC,MG,on=false,nt=0,SPB=60/BPM;
 
-// Notes are written like C4, F#5, Bb3   |   melody = note:beats   |   - = rest   (4 beats = 1 bar, 8 bars)
+// Notes like A4, G#4, Bb3   |   melody = note:beats   |   - = rest   (3 beats = 1 bar, 8 bars)
 var NM={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 function N(s){var m=/^([A-G])([#b]?)(\d)$/.exec(s);return 12*(+m[3]+1)+NM[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)}
 function P(s){return s.trim().split(/\s+/).map(function(x){var p=x.split(':');return [p[0]==='-'?null:N(p[0]),+p[1]]})}
 var MEL=P(
- "G4:1 C5:1 E5:1 G5:1  "+      // C
- "D5:1.5 B4:.5 D5:2  "+        // G
- "C5:1 E5:1 A5:1.5 G5:.5  "+   // Am
- "G5:2 E5:1 B4:1  "+           // Em
- "A4:1 C5:1 F5:1.5 E5:.5  "+   // F
- "E5:1 G5:1 C6:2  "+           // C
- "D5:1 F5:1 A5:1.5 F5:.5  "+   // Dm
- "G5:1.5 F5:.5 D5:1 B4:1");    // G
-// Chords per bar: [bass note, harp/string notes]
-var CH=[["C2","C4 E4 G4 C5"],["G2","G3 B3 D4 G4"],["A2","A3 C4 E4 A4"],["E2","E3 G3 B3 E4"],
-        ["F2","F3 A3 C4 F4"],["C2","C4 E4 G4 C5"],["D2","D3 F3 A3 D4"],["G2","G3 B3 D4 G4"]]
+ "E5:1 A5:1.5 B5:.5  "+      // Am
+ "C6:1.5 B5:.5 G5:1  "+      // G
+ "A5:1 F5:1 C5:1  "+         // F
+ "E5:2 G#4:1  "+             // E
+ "E5:1 A5:1.5 B5:.5  "+      // Am
+ "C6:1 D6:1 A5:1  "+         // Dm
+ "B5:1.5 G#5:.5 E5:1  "+     // E
+ "A5:3");                    // Am
+var CH=[["A2","A3 C4 E4 A4"],["G2","G3 B3 D4 G4"],["F2","F3 A3 C4 F4"],["E2","E3 G#3 B3 E4"],
+        ["A2","A3 C4 E4 A4"],["D2","D3 F3 A3 D4"],["E2","E3 G#3 B3 E4"],["A2","A3 C4 E4 A4"]]
   .map(function(c){return {b:N(c[0]),n:c[1].split(' ').map(N)}});
-var TOT=32;
+var TOT=24;
 
 function fq(m){return 440*Math.pow(2,(m-69)/12)}
 function tone(ty,f,t,a,d,v){var o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);
   o.connect(g);g.connect(MG);o.start(t);o.stop(t+a+d+.1)}
-function piano(f,t,d,v){                                     // warm grand piano
+function piano(f,t,d,v){                                     // warm, mellow "golden brown" piano
   var fl=AC.createBiquadFilter(),g=AC.createGain();fl.type='lowpass';
-  fl.frequency.setValueAtTime(Math.min(f*7,5500),t);fl.frequency.exponentialRampToValueAtTime(Math.max(f*1.6,300),t+d);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  fl.frequency.setValueAtTime(Math.min(f*5,3200),t);fl.frequency.exponentialRampToValueAtTime(Math.max(f*1.4,260),t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
   fl.connect(g);g.connect(MG);
-  [[1,1],[2,.45],[3,.2],[4,.1]].forEach(function(p){var o=AC.createOscillator(),pg=AC.createGain();
-    o.type='sine';o.frequency.value=f*p[0];pg.gain.value=p[1];o.connect(pg);pg.connect(fl);o.start(t);o.stop(t+d+.1)})}
-function strings(f,t,d,v){                                   // soft string section
-  var fl=AC.createBiquadFilter(),g=AC.createGain();fl.type='lowpass';fl.frequency.value=900;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+1);g.gain.setValueAtTime(v,t+d-.4);g.gain.linearRampToValueAtTime(0,t+d+.8);
+  [[1,1,-4],[1,.7,4],[2,.4,0],[3,.14,0]].forEach(function(p){var o=AC.createOscillator(),pg=AC.createGain();
+    o.type='sine';o.frequency.value=f*p[0];o.detune.value=p[2];pg.gain.value=p[1]*.6;o.connect(pg);pg.connect(fl);o.start(t);o.stop(t+d+.1)})}
+function strings(f,t,d,v){                                   // soft strings
+  var fl=AC.createBiquadFilter(),g=AC.createGain();fl.type='lowpass';fl.frequency.value=800;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.9);g.gain.setValueAtTime(v,t+d-.4);g.gain.linearRampToValueAtTime(0,t+d+.8);
   fl.connect(g);g.connect(MG);
   [-8,0,8].forEach(function(c){var o=AC.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=c;o.connect(fl);o.start(t);o.stop(t+d+.9)})}
-function noise(t,d,v){var s=AC.createBufferSource(),h=AC.createBiquadFilter(),g=AC.createGain();                      // soft shaker
-  s.buffer=NB;h.type='highpass';h.frequency.value=7000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-  s.connect(h);h.connect(g);g.connect(MG);s.start(t);s.stop(t+d+.02)}
-function kick(t,v){var o=AC.createOscillator(),g=AC.createGain();                                                    // gentle heartbeat
-  o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(48,t+.15);
-  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.connect(g);g.connect(MG);o.start(t);o.stop(t+.3)}
 
 function sched(t0){
-  var b=0;MEL.forEach(function(n){if(n[0]!==null)piano(fq(n[0]),t0+b*SPB,Math.max(1.3,n[1]*SPB*1.7),.2);b+=n[1]});
-  CH.forEach(function(c,i){var t=t0+i*4*SPB;
-    c.n.forEach(function(m){strings(fq(m),t,4*SPB,.011)});
-    tone('sine',fq(c.b),t,.02,2,.16);tone('sine',fq(c.b),t+2*SPB,.02,1.6,.1);tone('triangle',fq(c.b+12),t,.02,1.2,.05);
-    for(var k=0;k<8;k++){var tt=t+k*SPB/2;
-      tone('triangle',fq(c.n[[0,1,2,3,2,1,2,3][k]]),tt,.004,1.3,.06);                  // harp arpeggio
-      if(PERC){if(k%2===1)noise(tt,.04,.016);if(k===0||k===4)kick(tt,.1)}}})}
+  var b=0;MEL.forEach(function(n){if(n[0]!==null)piano(fq(n[0]),t0+b*SPB,Math.max(1.5,n[1]*SPB*1.9),.22);b+=n[1]});
+  CH.forEach(function(c,i){var t=t0+i*3*SPB;
+    c.n.forEach(function(m){strings(fq(m),t,3*SPB,.01)});
+    tone('sine',fq(c.b),t,.02,2.2,.16);tone('triangle',fq(c.b+12),t,.02,1.4,.05);
+    for(var k=0;k<6;k++)tone('triangle',fq(c.n[[0,1,2,3,2,1][k]]),t+k*SPB/2,.004,.9,.05)})}   // harpsichord-style arpeggio
 
 function startMusic(){try{
   if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=0;
-    NB=AC.createBuffer(1,Math.floor(AC.sampleRate*.1),AC.sampleRate);var nd=NB.getChannelData(0);for(var q=0;q<nd.length;q++)nd[q]=Math.random()*2-1;
-    var cp=AC.createDynamicsCompressor();cp.threshold.value=-22;cp.ratio.value=3;cp.connect(AC.destination);        // polish
-    var L=Math.floor(AC.sampleRate*3),ir=AC.createBuffer(2,L,AC.sampleRate);                                       // concert-hall echo
+    var cp=AC.createDynamicsCompressor();cp.threshold.value=-22;cp.ratio.value=3;cp.connect(AC.destination);
+    var L=Math.floor(AC.sampleRate*3),ir=AC.createBuffer(2,L,AC.sampleRate);                         // concert-hall echo
     for(var c=0;c<2;c++){var d=ir.getChannelData(c);for(var i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3)}
     var cv=AC.createConvolver(),w=AC.createGain();cv.buffer=ir;w.gain.value=.35;
-    var dl=AC.createDelay(2),fb=AC.createGain(),dg=AC.createGain();dl.delayTime.value=SPB*.75;fb.gain.value=.28;dg.gain.value=.16;   // soft echo delay
+    var dl=AC.createDelay(2),fb=AC.createGain(),dg=AC.createGain();dl.delayTime.value=SPB*.75;fb.gain.value=.25;dg.gain.value=.14;
     MG.connect(cp);MG.connect(cv);cv.connect(w);w.connect(cp);MG.connect(dl);dl.connect(dg);dg.connect(cp);dl.connect(fb);fb.connect(dl);
-    ['C5','E5','G5','C6','E6'].forEach(function(s,i){tone('triangle',fq(N(s)),AC.currentTime+.1+i*.12,.004,1.8,.14)});   // welcome harp sweep
+    ['A4','C5','E5','A5'].forEach(function(s,i){piano(fq(N(s)),AC.currentTime+.1+i*.16,2.2,.2)});     // welcome notes
     nt=AC.currentTime+1.2;(function pump(){if(AC.state==='running')while(nt<AC.currentTime+4){sched(nt);nt+=TOT*SPB}setTimeout(pump,500)})()}
   AC.resume();MG.gain.cancelScheduledValues(AC.currentTime);MG.gain.setValueAtTime(0,AC.currentTime);
   MG.gain.linearRampToValueAtTime(VOL,AC.currentTime+1.5);
