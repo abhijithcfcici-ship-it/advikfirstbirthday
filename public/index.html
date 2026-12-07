@@ -234,6 +234,7 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:200}
 
 
 <div id="lb"><button class="x" aria-label="Close">✕</button><button class="pv" aria-label="Previous">‹</button><img alt=""><button class="nx" aria-label="Next">›</button></div>
+<audio id="bgm" loop preload="auto" src="../audio/Advik Birthday Song.mp3"></audio>
 <button id="mus" aria-label="Music on/off"><i></i><i></i><i></i></button>
 <canvas id="cf"></canvas>
 
@@ -285,92 +286,28 @@ for(var i=0;i<150;i++)p.push({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.
 var n=0;(function f(){x.clearRect(0,0,c.width,c.height);p.forEach(function(q){q.vy+=.35;q.x+=q.vx;q.y+=q.vy;q.a+=.2;
 x.save();x.translate(q.x,q.y);x.rotate(q.a);x.fillStyle=q.c;x.fillRect(-q.r,-q.r/2,q.r*2,q.r);x.restore()});
 if(++n<170)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
-// soft lullaby (synthesized in the browser, volume = VOL)
-// var AC,MG,on=false,nt=0,VOL=1,SPB = 60/60;
-// var ML = [[72,1],[72,1],[79,1],[79,1],[81,1],[81,1],[79,2],
-//           [77,1],[77,1],[76,1],[76,1],[74,1],[74,1],[72,2],
-//           [79,1],[79,1],[77,1],[77,1],[76,1],[76,1],[74,2]];
-// var CH = [[60,64,67,48],[60,64,67,48],[60,64,67,48],[60,64,67,48],
-//           [60,64,67,48],[60,64,67,48],[60,64,67,48],[60,64,67,48]];
-// function fq(m){return 440*Math.pow(2,(m-69)/12)}
-// function tone(ty,f,t,a,d,v){var o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);o.connect(g);g.connect(MG);o.start(t);o.stop(t+a+d+.1)}
-// function sched(t0){var b=0;ML.forEach(function(n){var t=t0+b*SPB;tone('sine',fq(n[0]),t,.01,2.2,.17);tone('sine',fq(n[0])*2,t,.01,.9,.04);b+=n[1]});
-// CH.forEach(function(c,i){var t=t0+i*3*SPB;c.slice(0,3).forEach(function(m){tone('triangle',fq(m),t,.5,2.4,.028)});tone('sine',fq(c[3]),t,.02,2.4,.09)})}
-// function startMusic(){try{
-// if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=0;
-// var L=Math.floor(AC.sampleRate*2.6),ir=AC.createBuffer(2,L,AC.sampleRate);
-// for(var c=0;c<2;c++){var d=ir.getChannelData(c);for(var i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3)}
-// var cv=AC.createConvolver(),w=AC.createGain();cv.buffer=ir;w.gain.value=.4;
-// MG.connect(AC.destination);MG.connect(cv);cv.connect(w);w.connect(AC.destination);
-// nt=AC.currentTime+.2;(function pump(){if(AC.state==='running')while(nt<AC.currentTime+4){sched(nt);nt+=24*SPB}setTimeout(pump,500)})()}
-// AC.resume();MG.gain.cancelScheduledValues(AC.currentTime);MG.gain.setValueAtTime(0,AC.currentTime);MG.gain.linearRampToValueAtTime(VOL,AC.currentTime+2.5);
-// on=true;$('mus').classList.add('show','on')}catch(e){}}
-// $('mus').onclick=function(){if(!AC)return;var n=AC.currentTime;MG.gain.cancelScheduledValues(n);MG.gain.setValueAtTime(MG.gain.value,n);
-// if(on){MG.gain.linearRampToValueAtTime(0,n+.6);setTimeout(function(){if(!on)AC.suspend()},700);on=false;this.classList.remove('on')}
-// else{AC.resume();MG.gain.linearRampToValueAtTime(VOL,n+1.2);on=true;this.classList.add('on')}};
+// ===== BACKGROUND MUSIC: audio file from the /audio folder =====
+var VOL=.5, on=false, bgm=$('bgm');     // VOL: 0 (silent) to 1 (loud)
 
-// ===== BACKGROUND MUSIC: "golden brown" warm piano waltz (original) =====
-var VOL=.55, BPM=88;               // VOL 0-1 | BPM tempo (lower = dreamier)
-var AC,MG,on=false,nt=0,SPB=60/BPM;
+function startMusic(){
+  try{
+    bgm.volume=0; bgm.play(); on=true;
+    $('mus').classList.add('show','on');
+    var v=0, f=setInterval(function(){            // fades in over about 2.5 seconds
+      v=Math.min(VOL,v+VOL/25); bgm.volume=v;
+      if(v>=VOL) clearInterval(f);
+    },100);
+  }catch(e){}
+}
 
-// Notes like A4, G#4, Bb3   |   melody = note:beats   |   - = rest   (3 beats = 1 bar, 8 bars)
-var NM={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
-function N(s){var m=/^([A-G])([#b]?)(\d)$/.exec(s);return 12*(+m[3]+1)+NM[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)}
-function P(s){return s.trim().split(/\s+/).map(function(x){var p=x.split(':');return [p[0]==='-'?null:N(p[0]),+p[1]]})}
-var MEL=P(
- "E5:1 A5:1.5 B5:.5  "+      // Am
- "C6:1.5 B5:.5 G5:1  "+      // G
- "A5:1 F5:1 C5:1  "+         // F
- "E5:2 G#4:1  "+             // E
- "E5:1 A5:1.5 B5:.5  "+      // Am
- "C6:1 D6:1 A5:1  "+         // Dm
- "B5:1.5 G#5:.5 E5:1  "+     // E
- "A5:3");                    // Am
-var CH=[["A2","A3 C4 E4 A4"],["G2","G3 B3 D4 G4"],["F2","F3 A3 C4 F4"],["E2","E3 G#3 B3 E4"],
-        ["A2","A3 C4 E4 A4"],["D2","D3 F3 A3 D4"],["E2","E3 G#3 B3 E4"],["A2","A3 C4 E4 A4"]]
-  .map(function(c){return {b:N(c[0]),n:c[1].split(' ').map(N)}});
-var TOT=24;
+$('mus').onclick=function(){
+  if(on){ bgm.pause(); on=false; this.classList.remove('on'); }
+  else  { bgm.play();  on=true;  this.classList.add('on'); }
+};
 
-function fq(m){return 440*Math.pow(2,(m-69)/12)}
-function tone(ty,f,t,a,d,v){var o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);
-  o.connect(g);g.connect(MG);o.start(t);o.stop(t+a+d+.1)}
-function piano(f,t,d,v){                                     // warm, mellow "golden brown" piano
-  var fl=AC.createBiquadFilter(),g=AC.createGain();fl.type='lowpass';
-  fl.frequency.setValueAtTime(Math.min(f*5,3200),t);fl.frequency.exponentialRampToValueAtTime(Math.max(f*1.4,260),t+d);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-  fl.connect(g);g.connect(MG);
-  [[1,1,-4],[1,.7,4],[2,.4,0],[3,.14,0]].forEach(function(p){var o=AC.createOscillator(),pg=AC.createGain();
-    o.type='sine';o.frequency.value=f*p[0];o.detune.value=p[2];pg.gain.value=p[1]*.6;o.connect(pg);pg.connect(fl);o.start(t);o.stop(t+d+.1)})}
-function strings(f,t,d,v){                                   // soft strings
-  var fl=AC.createBiquadFilter(),g=AC.createGain();fl.type='lowpass';fl.frequency.value=800;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.9);g.gain.setValueAtTime(v,t+d-.4);g.gain.linearRampToValueAtTime(0,t+d+.8);
-  fl.connect(g);g.connect(MG);
-  [-8,0,8].forEach(function(c){var o=AC.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=c;o.connect(fl);o.start(t);o.stop(t+d+.9)})}
-
-function sched(t0){
-  var b=0;MEL.forEach(function(n){if(n[0]!==null)piano(fq(n[0]),t0+b*SPB,Math.max(1.5,n[1]*SPB*1.9),.22);b+=n[1]});
-  CH.forEach(function(c,i){var t=t0+i*3*SPB;
-    c.n.forEach(function(m){strings(fq(m),t,3*SPB,.01)});
-    tone('sine',fq(c.b),t,.02,2.2,.16);tone('triangle',fq(c.b+12),t,.02,1.4,.05);
-    for(var k=0;k<6;k++)tone('triangle',fq(c.n[[0,1,2,3,2,1][k]]),t+k*SPB/2,.004,.9,.05)})}   // harpsichord-style arpeggio
-
-function startMusic(){try{
-  if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=0;
-    var cp=AC.createDynamicsCompressor();cp.threshold.value=-22;cp.ratio.value=3;cp.connect(AC.destination);
-    var L=Math.floor(AC.sampleRate*3),ir=AC.createBuffer(2,L,AC.sampleRate);                         // concert-hall echo
-    for(var c=0;c<2;c++){var d=ir.getChannelData(c);for(var i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3)}
-    var cv=AC.createConvolver(),w=AC.createGain();cv.buffer=ir;w.gain.value=.35;
-    var dl=AC.createDelay(2),fb=AC.createGain(),dg=AC.createGain();dl.delayTime.value=SPB*.75;fb.gain.value=.25;dg.gain.value=.14;
-    MG.connect(cp);MG.connect(cv);cv.connect(w);w.connect(cp);MG.connect(dl);dl.connect(dg);dg.connect(cp);dl.connect(fb);fb.connect(dl);
-    ['A4','C5','E5','A5'].forEach(function(s,i){piano(fq(N(s)),AC.currentTime+.1+i*.16,2.2,.2)});     // welcome notes
-    nt=AC.currentTime+1.2;(function pump(){if(AC.state==='running')while(nt<AC.currentTime+4){sched(nt);nt+=TOT*SPB}setTimeout(pump,500)})()}
-  AC.resume();MG.gain.cancelScheduledValues(AC.currentTime);MG.gain.setValueAtTime(0,AC.currentTime);
-  MG.gain.linearRampToValueAtTime(VOL,AC.currentTime+1.5);
-  on=true;$('mus').classList.add('show','on')}catch(e){}}
-$('mus').onclick=function(){if(!AC)return;var n=AC.currentTime;MG.gain.cancelScheduledValues(n);MG.gain.setValueAtTime(MG.gain.value,n);
-  if(on){MG.gain.linearRampToValueAtTime(0,n+.6);setTimeout(function(){if(!on)AC.suspend()},700);on=false;this.classList.remove('on')}
-  else{AC.resume();MG.gain.linearRampToValueAtTime(VOL,n+1.2);on=true;this.classList.add('on')}};
+document.addEventListener('visibilitychange',function(){   // pauses when the tab is hidden
+  if(document.hidden) bgm.pause(); else if(on) bgm.play();
+});
 
 document.addEventListener('visibilitychange',function(){if(!AC)return;if(document.hidden)AC.suspend();else if(on)AC.resume()});
 
