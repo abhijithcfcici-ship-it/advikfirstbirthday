@@ -373,17 +373,71 @@ $('mus').onclick=function(){if(!AC)return;var n=AC.currentTime;MG.gain.cancelSch
   else{AC.resume();MG.gain.linearRampToValueAtTime(VOL,n+1.2);on=true;this.classList.add('on')}};
 
 document.addEventListener('visibilitychange',function(){if(!AC)return;if(document.hidden)AC.suspend();else if(on)AC.resume()});
+
+
+// ===== AUTO SCROLL: whole page, starts 2 seconds after opening =====
+var AS={speed:85, delay:1500, resume:0, run:false, armed:false, done:false, y:0, last:0, raf:0, t:0};
+// speed  = pixels per second (40 slow, 55 medium, 90 fast)
+// resume = ms of no touching before it continues by itself (0 = stay stopped, e.g. 5000)
+
+function asLoop(ts){
+  if(!AS.run)return;
+  if(!AS.last)AS.last=ts;
+  var dt=Math.min((ts-AS.last)/1000,.1); AS.last=ts;
+  var max=document.documentElement.scrollHeight-innerHeight;
+  if(!$('lb').classList.contains('on')){          // pause while a photo is open
+    AS.y+=AS.speed*dt;
+    window.scrollTo(0,AS.y);
+  }
+  if(AS.y>=max-1){AS.done=true;asStop();return}  // reached the bottom
+  AS.raf=requestAnimationFrame(asLoop);
+}
+function asStart(){
+  if(AS.run||AS.done)return;
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  AS.y=window.scrollY; AS.last=0; AS.run=true;
+  document.documentElement.style.scrollBehavior='auto';   // needed so the scroll is smooth, not jerky
+  AS.raf=requestAnimationFrame(asLoop);
+}
+function asStop(){
+  AS.run=false; cancelAnimationFrame(AS.raf);
+  document.documentElement.style.scrollBehavior='';
+}
+// stop as soon as the guest touches, scrolls or presses a key
+['wheel','touchstart','mousedown','keydown'].forEach(function(ev){
+  addEventListener(ev,function(){
+    if(!AS.armed)return;
+    asStop(); clearTimeout(AS.t);
+    if(AS.resume&&!AS.done)AS.t=setTimeout(asStart,AS.resume);
+  },{passive:true});
+});
+
+
 // entry screen
 var fh='',bc=['#d4a95a','#f4ece0','#7fb6ad','#ecd08f'];
 for(var i=0;i<8;i++)fh+='<i class="bl" style="left:'+(4+i*13)+'%;background:'+bc[i%4]+';animation-duration:'+(9+i*1.6)+'s;animation-delay:-'+(i*2.4)+'s"></i>';
 for(var i=0;i<26;i++)fh+='<i class="sp" style="left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;animation-delay:'+Math.random()*3+'s"></i>';
 $('fx').innerHTML=fh;
 // open curtains, then auto-scroll after 2 seconds
-$('intro').onclick=function(){var el=this;if(el.classList.contains('open'))return;el.classList.add('open');document.body.classList.add('go');startMusic();
-setTimeout(confetti,500);
-setTimeout(function(){el.classList.add('gone');document.body.classList.remove('lock');
-var moved=false;['wheel','touchstart','keydown','mousedown'].forEach(function(v){addEventListener(v,function(){moved=true},{once:true,passive:true})});
-setTimeout(function(){if(!moved&&scrollY<40)$('count').scrollIntoView({behavior:'smooth'})},2000)},1800)};
+
+$('intro').onclick=function(){
+  var el=this; if(el.classList.contains('open'))return;
+  el.classList.add('open');
+  document.body.classList.add('go');
+  startMusic();
+  setTimeout(confetti,500);
+  setTimeout(function(){
+    el.classList.add('gone');
+    document.body.classList.remove('lock');
+    setTimeout(function(){ AS.armed=true; asStart(); }, AS.delay);   // 2 seconds
+  },1800);
+};
+
+//$('intro').onclick=function(){var el=this;if(el.classList.contains('open'))return;el.classList.add('open');document.body.classList.add('go');startMusic();
+//setTimeout(confetti,500);
+//setTimeout(function(){el.classList.add('gone');document.body.classList.remove('lock');
+//var moved=false;['wheel','touchstart','keydown','mousedown'].forEach(function(v){addEventListener(v,function(){moved=true},{once:true,passive:true})});
+//setTimeout(function(){if(!moved&&scrollY<40)$('count').scrollIntoView({behavior:'smooth'})},2000)},1800)};
 })();
 </script>
 </body>
